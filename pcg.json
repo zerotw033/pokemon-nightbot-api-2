@@ -1,0 +1,26 @@
+
+module.exports = async (req, res) => {
+  const name = (req.query.pokemon || "").toLowerCase().trim();
+
+  if (!name) {
+    return res.send("Digite um Pokémon.");
+  }
+
+  try {
+    const r = await fetch(`https://pokeapi.co/api/v2/pokemon/${name}`);
+    if (!r.ok) return res.send("❌ Pokémon não encontrado.");
+
+    const data = await r.json();
+
+    const types = data.types.map(t => t.type.name).join(" / ");
+    const id = data.id;
+
+    const pcgTier = require("../data/pcg.json")[name] || "Desconhecido";
+
+    res.send(
+      `📖 ${name.toUpperCase()} | 🧬 ${types} | 🌍 Gen ${Math.ceil(id/151)} | ⭐ Tier PCG: ${pcgTier}`
+    );
+  } catch (e) {
+    res.send("Erro na API.");
+  }
+};
